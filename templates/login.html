@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="auth-shell"><div class="auth-aside"><span class="eyebrow">WELCOME BACK</span><h1>Every step<br>forward counts.</h1><p>Pick up where you left off and keep building your understanding, one topic at a time.</p><div class="auth-quote">Progress isn't always a leap. Sometimes it's one clearer answer.</div></div>
+  <div class="auth-card"><span class="eyebrow">YOUR LEARNING SPACE</span><h2>Log in to BrightPath</h2><p class="muted">Welcome back. Your progress is waiting.</p>
+    <form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="{{ request.form.get('email','') }}" placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><a class="text-link" href="{{ url_for('forgot_password') }}">Forgot your password?</a><button class="button button-primary button-full">Log in</button></form>
+    <p class="auth-switch">New to BrightPath? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

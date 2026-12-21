@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-shell registration-shell">
+  <div class="auth-aside">
+    <span class="eyebrow">WELCOME TO BRIGHTPATH</span>
+    <h1>Make learning<br>feel personal.</h1>
+    <p>Choose your academic path so your subjects, quizzes, and progress stay relevant to you.</p>
+    <div class="auth-points"><span>Save your quiz history</span><span>Spot topic-level progress</span><span>Get focused practice ideas</span></div>
+  </div>
+  <div class="auth-card registration-card">
+    <span class="eyebrow">LET'S GET STARTED</span><h2>Create your account</h2>
+    <p class="muted">Your academic profile helps us show the right learning materials.</p>
+    <form method="post" class="form-stack" id="registrationForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Full name<input name="full_name" autocomplete="name" required maxlength="100" value="{{ request.form.get('full_name','') }}" placeholder="Your name"></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" value="{{ request.form.get('email','') }}" placeholder="you@example.com"></label>
+      <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+      <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter it again"></label>
+      <div class="form-divider">Academic profile</div>
+      <label>Department<select id="departmentSelect" name="department_id" required><option value="">Choose department</option>{% for department in departments %}<option value="{{ department['id'] }}">{{ department['name'] }}</option>{% endfor %}</select></label>
+      <label>Course / degree<select id="courseSelect" name="course_id" required disabled><option value="">Choose a department first</option></select></label>
+      <label>Specialization / branch<select id="specializationSelect" name="specialization_id" disabled><option value="">Choose a course first</option></select></label>
+      <div class="form-row">
+        <label>Admission year<input name="admission_year" type="number" min="1990" max="{{ current_year }}" value="{{ request.form.get('admission_year', current_year) }}" required></label>
+        <label>Current academic year<select id="academicYearSelect" name="academic_year_id" required disabled><option value="">Choose a course first</option></select></label>
+      </div>
+      <label>Current semester<select id="semesterSelect" name="semester_id" required disabled><option value="">Choose an academic year first</option></select></label>
+      <button class="button button-primary button-full" id="registerButton">Create account</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/registration.js') }}" defer></script>{% endblock %}

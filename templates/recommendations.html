@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Practice plan{% endblock %}
+{% block content %}
+<div class="app-layout"><aside class="side-nav"><div class="side-label">LEARNING SPACE</div>
+  <a class="side-link" href="{{ url_for('dashboard') }}">Overview</a><a class="side-link" href="{{ url_for('profile') }}">Academic profile</a>
+  <a class="side-link" href="{{ url_for('subjects') }}">Subjects</a><a class="side-link" href="{{ url_for('progress') }}">My progress</a>
+  <a class="side-link" href="{{ url_for('learning_gaps') }}">Learning gaps</a><a class="side-link active" href="{{ url_for('recommendations') }}">Practice plan</a>
+</aside><div class="page-content"><div class="page-header"><div><span class="eyebrow">A CLEAR NEXT STEP</span><h1>Your practice plan</h1>
+  <p>Recommendations use your saved topic scores and practical learning guidance.</p></div></div>
+  {% if recommendations %}<div class="recommendation-intro"><div><strong>Start with your lowest latest score.</strong><p>Needs Practice: below 60%. Improving: 60% to 79%. A reliable Strong classification needs at least two attempts.</p></div></div>
+  <div class="recommendation-list">{% for rec in recommendations %}<article class="recommendation-card">
+    <div class="recommendation-score"><strong>{{ '%.0f'|format(rec['topic']['latest']) }}%</strong><span>latest score</span></div>
+    <div class="recommendation-main"><div class="recommendation-top"><div><span class="status-pill status-{{ rec['topic']['status']|lower|replace(' ','-') }}">{{ rec['topic']['status'] }}</span><span class="recommend-subject">{{ rec['topic']['subject'] }}</span><h2>{{ rec['topic']['name'] }}</h2></div>
+      {% if rec['topic']['change'] is not none %}<span class="trend-note">{% if rec['topic']['change'] > 0 %}Improved {{ '%.0f'|format(rec['topic']['change']) }} pts{% elif rec['topic']['change'] < 0 %}Down {{ '%.0f'|format(rec['topic']['change']|abs) }} pts{% else %}No change{% endif %}</span>{% endif %}</div>
+      <p class="rec-lead">{{ rec['lead'] }}{{ rec['trend'] }} {{ rec['action'] }}</p>
+      <p class="muted">{{ rec['topic']['attempts'] }} attempt(s) · {{ rec['topic']['correct_answers'] }}/{{ rec['topic']['total_questions'] }} correct · {{ rec['topic']['repeated_mistakes'] }} repeated mistakes</p>
+      <ul class="guidance-list">{% for step in rec['steps'] %}<li>{{ step }}</li>{% endfor %}</ul>
+      <a class="button button-outline button-small" href="{{ url_for('quiz', topic_id=rec['topic']['id']) }}">Practise this topic</a>
+    </div></article>{% endfor %}</div>
+  {% else %}<section class="panel empty-state"><h2>Your practice plan will take shape here</h2><p>Complete a topic quiz and BrightPath will base recommendations on that saved result.</p><a class="button button-primary" href="{{ url_for('subjects') }}">Choose a subject</a></section>{% endif %}
+  {% if unattempted %}<section class="unattempted-section"><h2>Topics waiting to explore</h2><p>These topics do not have a score yet.</p><div class="unattempted-chips">{% for topic in unattempted %}<a href="{{ url_for('quiz', topic_id=topic['id']) }}">{{ topic['name'] }} · {{ topic['subject'] }}</a>{% endfor %}</div></section>{% endif %}
+</div></div>
+{% endblock %}

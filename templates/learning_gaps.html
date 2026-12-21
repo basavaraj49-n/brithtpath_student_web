@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}My learning gaps{% endblock %}
+{% block content %}
+<div class="app-layout"><aside class="side-nav"><div class="side-label">LEARNING SPACE</div>
+  <a class="side-link" href="{{ url_for('dashboard') }}">Overview</a><a class="side-link" href="{{ url_for('profile') }}">Academic profile</a>
+  <a class="side-link" href="{{ url_for('subjects') }}">Subjects</a><a class="side-link" href="{{ url_for('progress') }}">My progress</a>
+  <a class="side-link active" href="{{ url_for('learning_gaps') }}">Learning gaps</a><a class="side-link" href="{{ url_for('recommendations') }}">Practice plan</a>
+</aside><div class="page-content">
+  <div class="page-header"><div><span class="eyebrow">LEARNING GAP INTELLIGENCE</span><h1>Topics to practise</h1><p>Topics with a latest accuracy below 60%, based on your saved quiz attempts.</p></div></div>
+  {% if gaps %}<section class="panel"><div class="table-scroll"><table><thead><tr><th>Subject and topic</th><th>Accuracy</th><th>Attempts</th><th>Repeated mistakes</th><th>Category</th><th>Next step</th></tr></thead><tbody>
+    {% for topic in gaps %}<tr><td><strong>{{ topic['name'] }}</strong><small>{{ topic['subject'] }}</small></td><td>{{ '%.1f%%'|format(topic['accuracy'] if topic['accuracy'] is not none else topic['latest']) }}</td><td>{{ topic['attempts'] }}</td><td>{{ topic['repeated_mistakes'] }}</td><td>{{ topic['category'] }}{% if topic['status']=='Limited data' %}<small>Limited data</small>{% endif %}</td><td><a class="button button-primary button-small" href="{{ url_for('quiz', topic_id=topic['id']) }}">Practise now</a></td></tr>{% endfor %}
+  </tbody></table></div></section>{% else %}<section class="panel empty-state"><h2>No topics need extra practice</h2><p>After a quiz, topics below 60% will appear here with a direct practice link.</p><a class="button button-primary" href="{{ url_for('subjects') }}">Explore subjects</a></section>{% endif %}
+</div></div>
+{% endblock %}

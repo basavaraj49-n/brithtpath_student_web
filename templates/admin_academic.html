@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ section }} · Admin{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <div class="page-header"><div><span class="eyebrow">BRIGHTPATH ADMIN</span><h1>{{ section }}</h1><p>Manage the academic catalog and learning content used by students.</p></div></div>
+  <nav class="admin-tabs" aria-label="Administration">
+    <a href="{{ url_for('admin') }}">Overview & questions</a><a href="{{ url_for('admin_departments') }}">Departments</a>
+    <a href="{{ url_for('admin_courses') }}">Courses</a><a href="{{ url_for('admin_specializations') }}">Specializations</a>
+    <a href="{{ url_for('admin_branches') }}">Engineering branches</a><a href="{{ url_for('admin_years') }}">Academic years</a>
+    <a href="{{ url_for('admin_semesters') }}">Semesters</a><a href="{{ url_for('admin_subjects') }}">Subjects</a>
+    <a href="{{ url_for('admin_topics') }}">Topics</a><a href="{{ url_for('admin_students') }}">Students</a>
+    <a href="{{ url_for('admin_quiz_history') }}">Quiz reports</a><a href="{{ url_for('admin_messages') }}">Contact messages</a>
+  </nav>
+  {% if section in ['Departments','Courses','Specializations','Branches','Academic Years','Semesters','Subjects','Topics'] %}
+  <section class="panel admin-form-panel">
+    <div class="panel-heading"><div><h2>Add {{ section|lower|replace('academic years','academic year')|replace('branches','branch')|replace('courses','course')|replace('departments','department')|replace('specializations','specialization')|replace('semesters','semester')|replace('subjects','subject')|replace('topics','topic') }}</h2><p>Fields marked required must be completed.</p></div></div>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if section == 'Departments' %}
+        <div class="form-row"><label>Name<input name="name" required maxlength="100"></label><label>Code<input name="code" required maxlength="20"></label></div><label>Description<textarea name="description" rows="2"></textarea></label>
+      {% elif section == 'Courses' %}
+        <div class="form-row"><label>Department<select name="department_id" required>{% for item in departments %}<option value="{{ item['id'] }}">{{ item['name'] }}</option>{% endfor %}</select></label><label>Course name<input name="name" required></label></div>
+        <div class="form-row"><label>Code<input name="code" required></label><label>Duration (years)<input type="number" name="duration_years" min="1" max="10" value="3" required></label><label>Semesters<input type="number" name="total_semesters" min="1" max="20" value="6" required></label></div><label>Description<textarea name="description" rows="2"></textarea></label>
+      {% elif section == 'Specializations' or section == 'Branches' %}
+        <label>Course<select name="course_id" required>{% for item in courses %}<option value="{{ item['id'] }}">{{ item['name'] }} · {{ item['code'] }}</option>{% endfor %}</select></label><div class="form-row"><label>Name<input name="name" required></label><label>Code<input name="code" required></label></div><label>Description<textarea name="description" rows="2"></textarea></label>
+      {% elif section == 'Academic Years' %}
+        <label>Course<select name="course_id" required>{% for item in courses %}<option value="{{ item['id'] }}">{{ item['name'] }}</option>{% endfor %}</select></label><div class="form-row"><label>Year number<input type="number" name="year_number" min="1" required></label><label>Year name<input name="year_name" placeholder="Year 1" required></label></div>
+      {% elif section == 'Semesters' %}
+        <div class="form-row"><label>Course<select name="course_id" required>{% for item in courses %}<option value="{{ item['id'] }}">{{ item['name'] }}</option>{% endfor %}</select></label><label>Branch (optional)<select name="branch_id"><option value="">Course wide</option>{% for item in branches %}<option value="{{ item['id'] }}">{{ item['course_name'] }} · {{ item['name'] }}</option>{% endfor %}</select></label></div><div class="form-row"><label>Academic year<select name="academic_year_id" required>{% for item in years %}<option value="{{ item['id'] }}">{{ item['course_name'] }} · {{ item['year_name'] }}</option>{% endfor %}</select></label><label>Semester number<input type="number" name="semester_number" min="1" required></label><label>Semester name<input name="semester_name" placeholder="Semester 1" required></label></div>
+      {% elif section == 'Subjects' %}
+        <div class="form-row"><label>Course<select name="course_id" required>{% for item in courses %}<option value="{{ item['id'] }}">{{ item['name'] }} · {{ item['code'] }}</option>{% endfor %}</select></label><label>Specialization (optional)<select name="specialization_id"><option value="">Shared across specializations</option>{% for item in specializations %}<option value="{{ item['id'] }}">{{ item['name'] }}</option>{% endfor %}</select></label></div><div class="form-row"><label>Branch<select name="branch_id"><option value="">Course wide</option>{% for item in branches %}<option value="{{ item['id'] }}">{{ item['course_name'] }} · {{ item['name'] }}</option>{% endfor %}</select></label><label>Semester<select name="semester_id" required>{% for item in semesters %}<option value="{{ item['id'] }}">{{ item['course_name'] }} · {{ item['semester_name'] }}</option>{% endfor %}</select></label></div><label>Subject name<input name="name" required></label><label>Description<textarea name="description" rows="2"></textarea></label>
+      {% elif section == 'Topics' %}
+        <label>Subject<select name="subject_id" required>{% for item in subjects %}<option value="{{ item['id'] }}">{{ item['course_name'] }} · {{ item['name'] }}</option>{% endfor %}</select></label><label>Topic name<input name="name" required></label><label>Description<textarea name="description" rows="2"></textarea></label><label>Practice guidance<textarea name="guidance" rows="2" placeholder="One practice step per line"></textarea></label>
+      {% endif %}
+      <button class="button button-primary">Save {{ section|lower|replace('academic years','academic year')|replace('branches','branch')|replace('courses','course')|replace('departments','department')|replace('specializations','specialization')|replace('semesters','semester')|replace('subjects','subject')|replace('topics','topic') }}</button>
+    </form>
+  </section>
+  {% endif %}
+  {% if section == 'Students' %}
+    <section class="panel"><h2>Student accounts</h2><div class="table-scroll"><table><thead><tr><th>Student</th><th>Department</th><th>Course</th><th>Specialization</th><th>Semester</th><th>Quizzes</th><th>Average</th></tr></thead><tbody>{% for item in students %}<tr><td>{{ item['full_name'] }}<small>{{ item['email'] }}</small></td><td>{{ item['department_name'] or '—' }}</td><td>{{ item['course_name'] or '—' }}</td><td>{{ item['specialization_name'] or item['branch_name'] or '—' }}</td><td>{{ item['semester_name'] or '—' }}</td><td>{{ item['attempts'] }}</td><td>{{ '%.1f%%'|format(item['average']) if item['average'] is not none else '—' }}</td></tr>{% else %}<tr><td colspan="7">No students registered yet.</td></tr>{% endfor %}</tbody></table></div></section>
+  {% elif section == 'Quiz History' %}
+    <section class="panel"><h2>Student performance report</h2><div class="table-scroll"><table><thead><tr><th>Student</th><th>Subject</th><th>Topic</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead><tbody>{% for item in attempts %}<tr><td>{{ item['full_name'] }}<small>{{ item['email'] }}</small></td><td>{{ item['subject'] }}</td><td>{{ item['topic'] }}</td><td>{{ item['correct_count'] }}/{{ item['total_questions'] }}</td><td>{{ '%.1f%%'|format(item['percentage']) }}</td><td>{{ item['submitted_at'] }}</td></tr>{% else %}<tr><td colspan="6">No quiz attempts recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+  {% else %}
+    {% set rows = departments if section == 'Departments' else courses if section == 'Courses' else specializations if section == 'Specializations' else branches if section == 'Branches' else years if section == 'Academic Years' else semesters if section == 'Semesters' else subjects if section == 'Subjects' else topics if section == 'Topics' else [] %}
+    <section class="panel"><div class="panel-heading"><div><h2>Current {{ section|lower }}</h2><p>{{ rows|length }} records</p></div></div><div class="table-scroll"><table><thead><tr><th>Name</th><th>Academic path</th><th>State</th><th>Action</th></tr></thead><tbody>{% for item in rows %}<tr><td>{{ item['name'] or item['year_name'] or item['semester_name'] }}{% if item['code'] is defined %}<small>{{ item['code'] }}</small>{% endif %}</td><td>{{ item['department_name'] or item['course_name'] or item['branch_name'] or '' }}</td><td>{{ 'Active' if item['is_active']|default(1) else 'Inactive' }}</td><td>{% if section in ['Departments','Courses','Specializations','Branches','Semesters','Subjects','Topics'] %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ item['id'] }}"><input type="hidden" name="action" value="toggle"><button class="button button-quiet button-small">{{ 'Deactivate' if item['is_active']|default(1) else 'Activate' }}</button></form>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4">No records yet.</td></tr>{% endfor %}</tbody></table></div></section>
+  {% endif %}
+</div>
+{% endblock %}

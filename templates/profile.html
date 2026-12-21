@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}My academic profile{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="side-nav"><div class="side-label">LEARNING SPACE</div>
+    <a class="side-link" href="{{ url_for('dashboard') }}">Overview</a>
+    <a class="side-link" href="{{ url_for('subjects') }}">Subjects</a>
+    <a class="side-link" href="{{ url_for('progress') }}">My progress</a>
+    <a class="side-link" href="{{ url_for('recommendations') }}">Practice plan</a>
+  </aside>
+  <div class="page-content">
+    <div class="page-header"><div><span class="eyebrow">YOUR DETAILS</span><h1>Academic profile</h1><p>Review the learning path connected to your account.</p></div></div>
+    <section class="panel profile-panel">
+      <h2>{{ user['full_name'] }}</h2><p>{{ user['email'] }}</p>
+      <dl class="profile-grid">
+        <div><dt>Department</dt><dd>{{ user['department_name'] or 'Not assigned' }}</dd></div>
+        <div><dt>Course / degree</dt><dd>{{ user['course_name'] or 'Not assigned' }}</dd></div>
+        <div><dt>Specialization / branch</dt><dd>{{ user['specialization_name'] or user['branch_name'] or 'General' }}</dd></div>
+        <div><dt>Admission year</dt><dd>{{ user['admission_year'] or 'Not provided' }}</dd></div>
+        <div><dt>Academic year</dt><dd>{{ user['academic_year_name'] or 'Not assigned' }}</dd></div>
+        <div><dt>Semester</dt><dd>{{ user['semester_name'] or 'Not assigned' }}</dd></div>
+      </dl>
+      <a class="button button-outline" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    </section>
+    <section class="panel"><div class="panel-heading"><div><h2>Profile settings</h2><p>Update your account details.</p></div></div><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="details"><div class="form-row"><label>Full name<input name="full_name" maxlength="100" required value="{{ user['full_name'] }}"></label><label>Email<input type="email" name="email" maxlength="254" required value="{{ user['email'] }}"></label></div><button class="button button-primary">Save profile</button></form></section>
+    <section class="panel"><div class="panel-heading"><div><h2>Change password</h2><p>Enter your current password before choosing a new one.</p></div></div><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><div class="form-row"><label>New password<input type="password" name="password" minlength="8" autocomplete="new-password" required></label><label>Confirm password<input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></label></div><button class="button button-outline">Update password</button></form></section>
+  </div>
+</div>
+{% endblock %}

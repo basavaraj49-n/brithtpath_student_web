@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Contact messages{% endblock %}
+{% block content %}
+<div class="admin-shell"><div class="page-header"><div><span class="eyebrow">BRIGHTPATH ADMIN</span><h1>Contact messages</h1><p>Messages submitted through the public contact form.</p></div></div>
+  <nav class="admin-tabs"><a href="{{ url_for('admin') }}">Admin dashboard</a><a href="{{ url_for('admin_students') }}">Students</a><a href="{{ url_for('admin_quiz_history') }}">Performance reports</a></nav>
+  <section class="panel"><div class="table-scroll"><table><thead><tr><th>Sender</th><th>Subject and message</th><th>Received</th><th>Status</th></tr></thead><tbody>
+    {% for item in messages %}<tr><td>{{ item['full_name'] }}<small>{{ item['email'] }}</small></td><td><strong>{{ item['subject'] }}</strong><p>{{ item['message'] }}</p></td><td>{{ item['submitted_at'] }}</td><td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ item['id'] }}"><select name="status"><option value="new" {% if item['status']=='new' %}selected{% endif %}>New</option><option value="read" {% if item['status']=='read' %}selected{% endif %}>Read</option><option value="closed" {% if item['status']=='closed' %}selected{% endif %}>Closed</option></select><button class="button button-outline button-small">Save</button></form></td></tr>{% else %}<tr><td colspan="4">No messages yet.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+</div>
+{% endblock %}

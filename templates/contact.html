@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Contact BrightPath{% endblock %}
+{% block content %}
+<section class="auth-shell"><div class="auth-aside"><span class="eyebrow">CONTACT</span><h1>We’re here to help.</h1><p>Send the BrightPath team a message about the learning platform.</p></div>
+  <div class="auth-card"><h2>Contact us</h2><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name<input name="full_name" maxlength="100" required value="{{ current_user['full_name'] if current_user else '' }}"></label>
+    <label>Email<input name="email" type="email" maxlength="254" required value="{{ current_user['email'] if current_user else '' }}"></label>
+    <label>Subject<input name="subject" maxlength="150" required></label>
+    <label>Message<textarea name="message" rows="6" maxlength="5000" required></textarea></label><button class="button button-primary">Send message</button>
+  </form></div>
+</section>
+{% endblock %}
